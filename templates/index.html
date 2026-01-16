@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>speech generator</title>
+</head>
+
+<body>
+    <div>
+        <textarea placeholder="Enter text" id="textInput"></textarea>
+        <button id="generateBtn" onclick="handleGenerate()">Generate Audio</button>
+        <div id="status"></div>
+        <audio controls id="audioPlayer"></audio>
+    </div>
+
+    <script>
+        async function handleGenerate() {
+            const text = document.getElementById('textInput').value;
+            if (!text.trim()) {
+                alert('please enter some text')
+                return;
+            }
+            await generateAndPlayAudio(text)
+        }
+
+        async function generateAndPlayAudio(text) {
+            const button = document.getElementById("generateBtn")
+            const audioPlayer = document.getElementById("audioPlayer")
+            try {
+                button.disabled = true;
+
+                const response = await fetch('/api/create', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ text: text })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.detail || `http error! status: ${response.status}`);
+                }
+
+                const audioBlob = await response.blob();
+
+                const audioUrl = URL.createObjectURL(audioBlob)
+
+                audioPlayer.src = audioUrl;
+            }
+        }
+    </script>
+    </div>
+</body>
+
+</html>
